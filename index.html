@@ -176,11 +176,12 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
 .dca{display:flex;gap:8px;margin-top:12px}
 .dca .btn-ghost{flex:1;display:inline-flex;justify-content:center;align-items:center;gap:5px;padding:8px 10px}
 .btn-ghost.armed{background:var(--red);border-color:var(--red);color:#fff}
-.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.dates>div{min-width:0}
-.lrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;min-height:20px}
-.lrow label.l{margin:0}
-.lrow .iconbtn{padding:0 4px;font-size:11px}
+.dates{display:flex;flex-direction:column;gap:12px}
+.dates>div{min-width:0;width:100%}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;min-height:28px;width:100%}
+.lrow label.l{margin:0;flex:1 1 auto;min-width:0}
+.lrow .iconbtn{flex:none;white-space:nowrap;padding:4px 10px;font-size:12px;border:1px solid rgba(148,163,184,.3)}
+.modal input[type=date],.modal input[type=time]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:42px;-webkit-appearance:none;appearance:none}
 
 /* 모달 */
 .mask{position:fixed;inset:0;background:rgba(2,6,23,.68);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
@@ -349,11 +350,11 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
     </div>
     <label class="l" for="mTitle" id="mTitleLb">과목명</label>
     <input type="text" id="mTitle" class="mb" placeholder="예: 기생충학 중간고사">
-    <div class="dates mb">
-      <div><label class="l" for="mDate">시작일</label><input type="date" id="mDate"></div>
+    <div class="dates" style="margin-bottom:6px">
+      <div><div class="lrow"><label class="l" for="mDate">시작일</label></div><input type="date" id="mDate"></div>
       <div><div class="lrow"><label class="l" for="mEnd">종료일 (선택)</label><button type="button" class="iconbtn" data-act="clrend">지우기</button></div><input type="date" id="mEnd"></div>
     </div>
-    <p class="mut" style="margin:-4px 0 10px">종료일을 비우거나 시작일과 같게 두면 하루짜리 일정이에요.</p>
+    <p class="mut" style="margin:0 0 14px">종료일을 비우거나 시작일과 같게 두면 하루짜리 일정이에요.</p>
     <div class="lrow"><label class="l" for="mTime">시간 (비우면 종일)</label><button type="button" class="iconbtn" data-act="clrtime">지우기</button></div>
     <input type="time" id="mTime" class="mb">
     <div id="mMemoBox" style="display:none">

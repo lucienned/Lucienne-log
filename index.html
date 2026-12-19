@@ -301,6 +301,16 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
 
     <!-- 오른쪽: 텍본 -->
     <div class="stack">
+      <section class="card" id="ckCard">
+        <div class="ttl"><h2><span class="ico" id="icoCk"></span>공부 체크리스트</h2></div>
+        <div id="ckEmpty" class="empty" style="display:none"><span class="eic" id="icoEmptyCk"></span><b>먼저 시험을 등록해 주세요</b><span>시험 일정을 만들면 과목별 공부 체크리스트가 생겨요.</span></div>
+        <div id="ckBody">
+          <label class="l" for="ckSubject">시험 과목 선택</label>
+          <select id="ckSubject" class="mb"></select>
+          <div id="ckList"></div>
+        </div>
+      </section>
+
       <section class="card" id="trCard">
         <div class="ttl"><h2><span class="ico" id="icoTr"></span>수업 녹음본 텍본</h2></div>
         <div id="trEmpty" class="empty" style="display:none"><span class="eic" id="icoEmptyTr"></span><b>먼저 시험을 등록해 주세요</b><span>시험 일정을 만들면 과목별로 수업 녹음 텍본을 모을 수 있어요.</span><button class="btn btn-gold" style="margin-top:8px" data-act="addopen">+ 시험 추가하기</button></div>
@@ -448,7 +458,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
   function persistLocal() { try { lsSet(JSON.stringify(data)); } catch (e) {} }
   function persist() { data.rev = Date.now(); persistLocal(); schedulePush(); }
   var now = new Date();
-  var ui = { y: now.getFullYear(), m: now.getMonth(), sel: null, open: {}, armed: null, subject: '', mtype: 'exam', editId: null, detail: null };
+  var ui = { y: now.getFullYear(), m: now.getMonth(), sel: null, open: {}, armed: null, subject: '', mtype: 'exam', editId: null, detail: null, ck: null };
 
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.className = 'toast show'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.className = 'toast'; }, 2200); }
   function exams() { return data.events.filter(function (e) { return e.type === 'exam'; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }); }
@@ -540,7 +550,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
     var ex = e.type === 'exam', n = diff(e.date), c = ex ? 'gold' : 'steel', past = diff(endOf(e)) < 0, ing = n < 0 && !past;
     var tot = e.checklist.length, dn = e.checklist.filter(function (x) { return x.done; }).length, pct = tot ? Math.round(dn / tot * 100) : 0;
     var open = ex && ui.open[e.id], armed = ui.armed === e.id;
-    var h = '<div class="ev ' + c + '"><div class="evhead' + (ex ? ' clk' : '') + '"' + (ex ? ' data-act="toggle" data-id="' + e.id + '"' : '') + '>' +
+    var h = '<div class="ev ' + c + '"><div class="evhead' + (ex ? ' clk' : '') + '"' + (ex ? ' data-act="toggle" data-id="' + e.id + '" title="눌러서 공부 체크리스트 보기"' : '') + '>' +
       '<div class="dd' + (ing ? ' ing' : past ? ' past' : n <= 3 ? ' soon' : '') + '">' + (ing ? '진행 중' : dday(n)) + '</div><div class="evmain"><div class="evt"><span class="pill">' + (ex ? '시험' : '개인') + '</span>' + esc(e.title) + '</div>' +
       '<div class="mut">' + fmtRange(e) + (isMulti(e) ? ' · ' + spanOf(e) + '일간' : '') + ' · ' + (e.time ? esc(e.time) : '종일') + '</div>' + (e.memo ? '<div class="mut" style="margin-top:2px">' + esc(e.memo) + '</div>' : '') +
       (ex ? '<div class="prog"><div class="bar"><i style="width:' + pct + '%"></i></div>' + pct + '%</div>' : '') + '</div>' +
@@ -548,16 +558,6 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
       '<button class="iconbtn' + (armed ? ' armed' : '') + '" data-act="delev" data-id="' + e.id + '" aria-label="삭제">' + (armed ? '한 번 더' : ico('trash', 14)) + '</button></div>';
     if (ex) {
       h += '<button class="badge" data-act="gotr" data-id="' + e.id + '">' + ico('file', 12) + ' 텍본 ' + countOf(e.id) + '개</button>';
-      if (open) {
-        h += '<div class="chk"><div class="stat"><span>공부 체크리스트</span><span>' + dn + ' / ' + tot + '</span></div>';
-        e.checklist.forEach(function (c2) {
-          h += '<div class="row"><button class="cb' + (c2.done ? ' on' : '') + '" data-act="check" data-id="' + e.id + '" data-cid="' + c2.id + '" aria-label="완료 표시">' + (c2.done ? ico('check', 13, 3) : '') + '</button>' +
-            '<span class="t' + (c2.done ? ' done' : '') + '">' + esc(c2.text) + '</span>' +
-            '<button class="iconbtn" data-act="delcheck" data-id="' + e.id + '" data-cid="' + c2.id + '" aria-label="항목 삭제">' + ico('x', 13) + '</button></div>';
-        });
-        if (!tot) h += '<div class="mut" style="padding:4px 2px">항목이 없습니다. 아래에서 추가해 보세요.</div>';
-        h += '<div class="addrow"><input type="text" data-addinput="' + e.id + '" placeholder="항목 추가 (예: 오답노트)"><button class="btn btn-gold" style="padding:8px 12px" data-act="addcheck" data-id="' + e.id + '" aria-label="항목 추가">' + ico('plus', 16) + '</button></div></div>';
-      }
     }
     return h + '</div>';
   }
@@ -568,6 +568,32 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
     $('evList').innerHTML = list.length ? list.map(evCard).join('') :
       (ui.sel ? '<div class="empty"><b>이 날짜에는 일정이 없어요</b><span>오른쪽 위의 \'이 날짜에 추가\'로 바로 만들 수 있어요.</span></div>'
         : '<div class="empty"><span class="eic">' + ico('cal', 26) + '</span><b>아직 등록된 일정이 없어요</b><span>\'+ 일정 추가\'를 눌러 첫 시험이나 개인 일정을 만들어 보세요.</span></div>');
+  }
+
+  /* ── 렌더: 공부 체크리스트 카드 (선택한 시험 → 없으면 가장 가까운 시험) ── */
+  function ckId() {
+    var ex = exams(); if (!ex.length) return '';
+    var c = ui.ck ? findEv(ui.ck) : null;
+    if (c && c.type === 'exam') return c.id;
+    var up = ex.filter(function (e) { return diff(endOf(e)) >= 0; });
+    return (up[0] || ex[ex.length - 1]).id;
+  }
+  function renderCk() {
+    var ex = exams(), sid = ckId(), sel = $('ckSubject');
+    $('ckEmpty').style.display = ex.length ? 'none' : 'grid'; $('ckBody').style.display = ex.length ? 'block' : 'none';
+    if (!ex.length) return;
+    sel.innerHTML = ex.map(function (e) { return '<option value="' + e.id + '"' + (e.id === sid ? ' selected' : '') + '>' + esc(e.title) + ' · ' + md(e.date) + '</option>'; }).join('');
+    var e = findEv(sid), cl = e.checklist || [], tot = cl.length, dn = cl.filter(function (x) { return x.done; }).length, pct = tot ? Math.round(dn / tot * 100) : 0;
+    var h = '<div class="prog" style="margin:0 0 10px"><div class="bar"><i style="width:' + pct + '%"></i></div>' + pct + '%</div>' +
+      '<div class="chk" style="border:1px solid rgba(148,163,184,.18);border-radius:12px"><div class="stat"><span>' + esc(e.title) + '</span><span>' + dn + ' / ' + tot + '</span></div>';
+    cl.forEach(function (c2) {
+      h += '<div class="row"><button class="cb' + (c2.done ? ' on' : '') + '" data-act="check" data-id="' + e.id + '" data-cid="' + c2.id + '" aria-label="완료 표시">' + (c2.done ? ico('check', 13, 3) : '') + '</button>' +
+        '<span class="t' + (c2.done ? ' done' : '') + '">' + esc(c2.text) + '</span>' +
+        '<button class="iconbtn" data-act="delcheck" data-id="' + e.id + '" data-cid="' + c2.id + '" aria-label="항목 삭제">' + ico('x', 13) + '</button></div>';
+    });
+    if (!tot) h += '<div class="mut" style="padding:4px 2px">항목이 없습니다. 아래에서 추가해 보세요.</div>';
+    h += '<div class="addrow"><input type="text" data-addinput="' + e.id + '" placeholder="항목 추가 (예: 오답노트)"><button class="btn btn-gold" style="padding:8px 12px" data-act="addcheck" data-id="' + e.id + '" aria-label="항목 추가">' + ico('plus', 16) + '</button></div></div>';
+    $('ckList').innerHTML = h;
   }
 
   /* ── 렌더: 텍본 ── */
@@ -587,7 +613,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
     }).join('') : '<li class="empty" style="padding:16px"><b>아직 누적된 텍본이 없어요</b><span>.txt 파일을 올리거나 텍스트를 붙여넣어 보세요.</span></li>';
     $('btnPv').disabled = !items.length;
   }
-  function renderAll(noSave) { renderSums(); renderCal(); renderList(); renderTr(); if (!noSave) persist(); }
+  function renderAll(noSave) { renderSums(); renderCal(); renderList(); renderCk(); renderTr(); if (!noSave) persist(); }
 
   /* ── 통합 문서 ── */
   function buildDoc(exam, items) {
@@ -653,7 +679,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
     else {
       ev = { id: uid(), type: ui.mtype, title: t, date: d, end: en, time: tm, memo: ex ? '' : $('mMemo').value.trim(), checklist: ex ? mkCheck(DEFAULT_CHECK) : [] };
       data.events.push(ev);
-      if (ex) ui.subject = ev.id;
+      if (ex) { ui.subject = ev.id; ui.ck = ev.id; }
     }
     var editing = !!ui.editId; ui.editId = null;
     ui.sel = d; var p = d.split('-'); ui.y = +p[0]; ui.m = +p[1] - 1;
@@ -711,6 +737,8 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
       case 'selday':
         var ds = el.getAttribute('data-date'); ui.sel = ds; renderCal(); renderList();
         var onDay = data.events.filter(function (x) { return overlaps(x, ds); });
+        var onEx = onDay.filter(function (x) { return x.type === 'exam'; });
+        if (onEx.length) { ui.ck = onEx[0].id; renderCk(); }
         if (onDay.length) { ui.detail = { ids: onDay.map(function (x) { return x.id; }), title: pretty(ds) + ' 일정' }; renderDetail(); }
         break;
       case 'evopen': if (findEv(id)) { ui.detail = { ids: [id], title: '일정 상세' }; renderDetail(); } break;
@@ -724,9 +752,9 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
       case 'mclose': $('evModal').className = 'mask'; ui.editId = null; break;
       case 'mtype': setType(el.getAttribute('data-type')); $('mErr').textContent = ''; break;
       case 'msave': saveEvent(); break;
-      case 'toggle': ui.open[id] = !ui.open[id]; renderList(); break;
-      case 'check': ev = findEv(id); if (ev) ev.checklist.forEach(function (c) { if (c.id === el.getAttribute('data-cid')) c.done = !c.done; }); renderList(); persist(); break;
-      case 'delcheck': ev = findEv(id); if (ev) ev.checklist = ev.checklist.filter(function (c) { return c.id !== el.getAttribute('data-cid'); }); renderList(); persist(); break;
+      case 'toggle': ui.ck = id; renderCk(); var ckc = $('ckCard'); if (ckc.scrollIntoView) ckc.scrollIntoView({ behavior: 'smooth', block: 'start' }); break;
+      case 'check': ev = findEv(id); if (ev) ev.checklist.forEach(function (c) { if (c.id === el.getAttribute('data-cid')) c.done = !c.done; }); renderList(); renderCk(); persist(); break;
+      case 'delcheck': ev = findEv(id); if (ev) ev.checklist = ev.checklist.filter(function (c) { return c.id !== el.getAttribute('data-cid'); }); renderList(); renderCk(); persist(); break;
       case 'addcheck': addCheckItem(id); break;
       case 'delev':
         if (ui.armed === id) { data.events = data.events.filter(function (x) { return x.id !== id; }); data.transcripts = data.transcripts.filter(function (t) { return t.examId !== id; }); ui.armed = null; renderAll(); renderDetail(); toast('일정을 삭제했습니다.'); }
@@ -752,7 +780,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
     var inp = document.querySelector('[data-addinput="' + id + '"]'), ev = findEv(id);
     if (!inp || !ev || !inp.value.trim()) return;
     ev.checklist.push({ id: uid(), text: inp.value.trim(), done: false });
-    renderList(); persist();
+    renderList(); renderCk(); persist();
     var again = document.querySelector('[data-addinput="' + id + '"]'); if (again) again.focus();
   }
   document.addEventListener('keydown', function (e) {
@@ -763,6 +791,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
   $('evModal').addEventListener('mousedown', function (e) { if (e.target === $('evModal')) { $('evModal').className = 'mask'; ui.editId = null; } });
   $('dtModal').addEventListener('mousedown', function (e) { if (e.target === $('dtModal')) closeDetail(); });
   $('subject').addEventListener('change', function () { ui.subject = this.value; renderTr(); });
+  $('ckSubject').addEventListener('change', function () { ui.ck = this.value; renderCk(); });
   $('heroFile').addEventListener('change', function () { if (this.files && this.files[0]) setBannerFile(this.files[0]); this.value = ''; });
   $('hero').addEventListener('dragover', function (e) { e.preventDefault(); });
   $('hero').addEventListener('drop', function (e) { e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files[0]) setBannerFile(e.dataTransfer.files[0]); });
@@ -873,7 +902,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
   function applyRemote(r) {
     data = { events: Array.isArray(r.events) ? r.events : [], transcripts: Array.isArray(r.transcripts) ? r.transcripts : [], rev: r.rev || 0 };
     cleanSamples(data); persistLocal();
-    renderSums(); renderCal(); renderList(); renderTr();
+    renderSums(); renderCal(); renderList(); renderCk(); renderTr();
   }
   function pull() {
     if (!sb) return Promise.resolve();
@@ -918,7 +947,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
   /* ── 초기 아이콘 · 첫 렌더 ── */
   $('icoPrev').innerHTML = ico('left', 18); $('icoNext').innerHTML = ico('right', 18);
   $('btnAdd').innerHTML = ico('plus', 16) + ' 일정 추가';
-  $('icoEmptyTr').innerHTML = ico('file', 26); $('icoList').innerHTML = ico('cal', 17); $('icoTr').innerHTML = ico('file', 17); $('icoUp').innerHTML = ico('up', 22);
+  $('icoEmptyTr').innerHTML = ico('file', 26); $('icoList').innerHTML = ico('cal', 17); $('icoTr').innerHTML = ico('file', 17); $('icoCk').innerHTML = ico('check', 17); $('icoEmptyCk').innerHTML = ico('check', 26); $('icoUp').innerHTML = ico('up', 22);
   $('btnPv').innerHTML = ico('print', 16) + ' 통합 PDF 보기/인쇄';
   $('btnPrint').innerHTML = ico('print', 15) + ' 인쇄 / PDF로 저장';
   $('icoX1').innerHTML = ico('x', 18); $('icoX2').innerHTML = ico('x', 18); $('icoX3').innerHTML = ico('x', 18);

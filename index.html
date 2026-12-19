@@ -458,7 +458,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
   function persistLocal() { try { lsSet(JSON.stringify(data)); } catch (e) {} }
   function persist() { data.rev = Date.now(); persistLocal(); schedulePush(); }
   var now = new Date();
-  var ui = { y: now.getFullYear(), m: now.getMonth(), sel: null, open: {}, armed: null, subject: '', mtype: 'exam', editId: null, detail: null, ck: null };
+  var ui = { y: now.getFullYear(), m: now.getMonth(), sel: null, open: {}, armed: null, subject: '', mtype: 'exam', editId: null, detail: null, ck: null, upAll: false };
 
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.className = 'toast show'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.className = 'toast'; }, 2200); }
   function exams() { return data.events.filter(function (e) { return e.type === 'exam'; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }); }
@@ -562,10 +562,11 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
     return h + '</div>';
   }
   function renderList() {
-    var list = ui.sel ? data.events.filter(function (e) { return overlaps(e, ui.sel); }).sort(cmpEv) : upcoming();
+    var all = ui.sel ? data.events.filter(function (e) { return overlaps(e, ui.sel); }).sort(cmpEv) : upcoming();
+    var LIM = 5, more = ui.sel ? 0 : Math.max(0, all.length - LIM), list = (ui.sel || ui.upAll) ? all : all.slice(0, LIM);
     $('listTitle').textContent = ui.sel ? pretty(ui.sel) + ' 일정' : '다가오는 일정';
     $('listTools').style.display = ui.sel ? 'flex' : 'none';
-    $('evList').innerHTML = list.length ? list.map(evCard).join('') :
+    $('evList').innerHTML = list.length ? list.map(evCard).join('') + (!ui.sel && more ? '<div class="mut" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 0"><span>' + (ui.upAll ? '전체 ' + all.length + '개 일정을 보고 있어요' : '외 ' + more + '개 일정 더 있음') + '</span><button class="btn-ghost" data-act="upall">' + (ui.upAll ? '접기' : '전체 보기') + '</button></div>' : (!ui.sel && ui.upAll && all.length > 0 ? '' : '')) :
       (ui.sel ? '<div class="empty"><b>이 날짜에는 일정이 없어요</b><span>오른쪽 위의 \'이 날짜에 추가\'로 바로 만들 수 있어요.</span></div>'
         : '<div class="empty"><span class="eic">' + ico('cal', 26) + '</span><b>아직 등록된 일정이 없어요</b><span>\'+ 일정 추가\'를 눌러 첫 시험이나 개인 일정을 만들어 보세요.</span></div>');
   }
@@ -746,6 +747,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
       case 'evedit': ev = findEv(id); if (ev) openModal(null, ev); break;
       case 'clrend': $('mEnd').value = ''; break;
       case 'clrtime': $('mTime').value = ''; break;
+      case 'upall': ui.upAll = !ui.upAll; renderList(); break;
       case 'clearsel': ui.sel = null; renderCal(); renderList(); break;
       case 'addopen': openModal(ui.sel, null); break;
       case 'addsel': openModal(ui.sel, null); break;
@@ -956,6 +958,8 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
   $('trDate').value = todayStr();
   applyBanner();
   renderAll(true);
+  var lastDay = todayStr();
+  setInterval(function () { var t = todayStr(); if (t !== lastDay) { lastDay = t; renderSums(); renderCal(); renderList(); renderCk(); } }, 60000);
   startSync();
 })();
 </script>

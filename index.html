@@ -183,15 +183,26 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
 .lrow .iconbtn{flex:none;white-space:nowrap;padding:4px 10px;font-size:12px;border:1px solid rgba(148,163,184,.3)}
 .modal input[type=date],.modal input[type=time]{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;min-height:42px;-webkit-appearance:none;appearance:none}
 
+/* 웹소설(푸른 등불) · 개인 일정(주황) */
+.ln.w{filter:drop-shadow(0 0 2.5px rgba(96,165,250,.9))}
+.seg.day1.w{color:#BFDBFE}
+.seg.lo{justify-content:center;padding:0}.seg.lo .tx{display:none}
+.ev.ora{border-color:rgba(251,146,60,.3);border-left-color:#FB923C}
+.ev.ora .dd:not(.soon):not(.past):not(.ing){background:rgba(251,146,60,.18);color:#FDBA74;border:1px solid rgba(251,146,60,.42)}
+.ev.ora .pill,.dc.ora .pill{background:#FB923C}
+.dc.ora{border-color:rgba(251,146,60,.3);border-left-color:#FB923C}
+.btn-ora{background:linear-gradient(135deg,#FDBA74,#F97316);box-shadow:0 4px 14px rgba(249,115,22,.28)}
+
 /* 모달 */
 .mask{position:fixed;inset:0;background:rgba(2,6,23,.68);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .mask.open{display:flex}
 .modal{width:100%;max-width:440px;background:#1E293B;border:1px solid var(--gline);color:var(--ink);border-radius:18px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.6);max-height:92vh;overflow:auto}
 .modal h3{margin:0 0 14px;display:flex;justify-content:space-between;align-items:center}
-.types{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.types{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
 .tp{border:1px solid #334155;background:#0F172A;border-radius:12px;padding:9px;font-weight:500;color:#CBD5E1}
 .tp.on.b{background:linear-gradient(135deg,#F59E0B,#FBBF24);border-color:var(--gold2);color:#1F1305;font-weight:700}
-.tp.on.l{background:linear-gradient(135deg,#60A5FA,#818CF8);border-color:var(--steel);color:#0B1630;font-weight:700}
+.tp.on.l{background:linear-gradient(135deg,#FDBA74,#F97316);border-color:#FB923C;color:#2A1204;font-weight:700}
+.tp.on.w{background:linear-gradient(135deg,#93C5FD,#3B82F6);border-color:var(--steel);color:#0B1630;font-weight:700}
 .err{color:#F87171;font-size:12px;margin:0 0 10px;min-height:0}
 
 /* 통합 문서 미리보기 (종이는 인쇄용으로 밝게 유지) */
@@ -251,6 +262,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
 <linearGradient id="lanG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FEF3C7"/><stop offset=".45" stop-color="#FBBF24"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
 <linearGradient id="lanO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FED7AA"/><stop offset=".45" stop-color="#FB923C"/><stop offset="1" stop-color="#EA580C"/></linearGradient>
+<linearGradient id="lanB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DBEAFE"/><stop offset=".45" stop-color="#60A5FA"/><stop offset="1" stop-color="#3B82F6"/></linearGradient>
 </defs></svg>
 <div class="wrap">
   <header class="hero no-img" id="hero">
@@ -357,6 +369,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
     <div class="types" id="mTypes">
       <button class="tp b on" data-act="mtype" data-type="exam" id="tpExam">시험</button>
       <button class="tp l" data-act="mtype" data-type="personal" id="tpPer">개인 일정</button>
+      <button class="tp w" data-act="mtype" data-type="novel" id="tpNov">웹소설</button>
     </div>
     <label class="l" for="mTitle" id="mTitleLb">과목명</label>
     <input type="text" id="mTitle" class="mb" placeholder="예: 기생충학 중간고사">
@@ -487,14 +500,19 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
   }
   /* 금빛 · 주황빛 미니 랜턴 (kind b = 시험 금빛, l = 개인 주황빛) */
   function lantern(kind, size) {
+    var g = kind === 'w' ? 'lanB' : kind === 'l' ? 'lanO' : 'lanG', cap = kind === 'w' ? '#1E3A8A' : '#92400E', str = kind === 'w' ? '#60A5FA' : '#F59E0B', tas = kind === 'w' ? '#93C5FD' : '#FBBF24';
     return '<svg class="ln ' + kind + '" width="' + size + '" height="' + Math.round(size * 1.25) + '" viewBox="0 0 16 20" aria-hidden="true">' +
-      '<path d="M8 .8v2" stroke="#F59E0B" stroke-width="1.2" stroke-linecap="round" fill="none"/>' +
-      '<rect x="5" y="2.6" width="6" height="2.2" rx=".9" fill="#92400E"/>' +
-      '<path d="M8 4.6c4.4 0 6.2 2.7 6.2 5.6S12.4 15.8 8 15.8 1.8 13.1 1.8 10.2 3.6 4.6 8 4.6z" fill="url(#' + (kind === 'l' ? 'lanO' : 'lanG') + ')"/>' +
-      '<path d="M8 4.8c-2.2 2.4-2.2 8.4 0 10.8M8 4.8c2.2 2.4 2.2 8.4 0 10.8" fill="none" stroke="#92400E" stroke-opacity=".38" stroke-width=".8"/>' +
-      '<rect x="5.2" y="15.6" width="5.6" height="1.7" rx=".85" fill="#92400E"/>' +
-      '<path d="M8 17.3v2.4" stroke="#FBBF24" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>';
+      '<path d="M8 .8v2" stroke="' + str + '" stroke-width="1.2" stroke-linecap="round" fill="none"/>' +
+      '<rect x="5" y="2.6" width="6" height="2.2" rx=".9" fill="' + cap + '"/>' +
+      '<path d="M8 4.6c4.4 0 6.2 2.7 6.2 5.6S12.4 15.8 8 15.8 1.8 13.1 1.8 10.2 3.6 4.6 8 4.6z" fill="url(#' + g + ')"/>' +
+      '<path d="M8 4.8c-2.2 2.4-2.2 8.4 0 10.8M8 4.8c2.2 2.4 2.2 8.4 0 10.8" fill="none" stroke="' + cap + '" stroke-opacity=".38" stroke-width=".8"/>' +
+      '<rect x="5.2" y="15.6" width="5.6" height="1.7" rx=".85" fill="' + cap + '"/>' +
+      '<path d="M8 17.3v2.4" stroke="' + tas + '" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg>';
   }
+  /* 유형 도우미: exam 시험(금빛) · personal 개인 일정(주황빛) · novel 웹소설(푸른빛) */
+  function kindOf(e) { return e.type === 'exam' ? 'b' : e.type === 'novel' ? 'w' : 'l'; }
+  function clsOf(e) { return e.type === 'exam' ? 'gold' : e.type === 'novel' ? 'steel' : 'ora'; }
+  function nameOf(e) { return e.type === 'exam' ? '시험' : e.type === 'novel' ? '웹소설' : '개인'; }
 
   /* ── 렌더: 요약 ── */
   function renderSums() {
@@ -506,7 +524,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
     }
     var nd = nx ? diff(nx.date) : 99, ndTxt = nx ? (nd < 0 ? '진행 중' : dday(nd)) : '—';
     $('sums').innerHTML =
-      box('clock', nx && nd >= 0 && nd <= 3 ? 'hot' : nx && nx.type === 'personal' ? 'lv' : '', '가장 가까운 일정', ndTxt, nx ? (isMulti(nx) ? md(nx.date) + '~' + md(endOf(nx)) + ' · ' : '') + (nx.time ? esc(nx.time) + ' · ' : '') + esc(nx.title) : '아직 다가오는 일정이 없어요') +
+      box('clock', nx && nd >= 0 && nd <= 3 ? 'hot' : nx && nx.type === 'novel' ? 'lv' : '', '가장 가까운 일정', ndTxt, nx ? (isMulti(nx) ? md(nx.date) + '~' + md(endOf(nx)) + ' · ' : '') + (nx.time ? esc(nx.time) + ' · ' : '') + esc(nx.title) : '아직 다가오는 일정이 없어요') +
       box('book', '', '다가오는 시험 수', examsLeft + '개', examsLeft ? '오늘 이후 남은 시험' : '등록된 시험이 없어요') +
       box('file', 'lv', '누적 텍본 수', data.transcripts.length + '개', data.transcripts.length ? '전체 과목에 쌓인 텍본' : '아직 쌓인 텍본이 없어요');
   }
@@ -523,14 +541,19 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
         return a.date < b.date ? -1 : a.date > b.date ? 1 : (spanOf(b) - spanOf(a)) || (a.time || '').localeCompare(b.time || '');
       });
       evs.forEach(function (e) {
-        var s0 = e.date < ws ? 0 : ds.indexOf(e.date), t0 = endOf(e) > we ? 6 : ds.indexOf(endOf(e)), L = 0, k, ok, kind = e.type === 'exam' ? 'b' : 'l';
+        var s0 = e.date < ws ? 0 : ds.indexOf(e.date), t0 = endOf(e) > we ? 6 : ds.indexOf(endOf(e)), L = 0, k, ok, kind = kindOf(e), nov = e.type === 'novel';
         for (;;) { lanes[L] = lanes[L] || []; ok = true; for (k = s0; k <= t0; k++) if (lanes[L][k]) { ok = false; break; } if (ok) break; L++; }
         for (k = s0; k <= t0; k++) lanes[L][k] = 1;
         if (L >= MAXL) { for (k = s0; k <= t0; k++) hidden[k]++; return; }
         if (L + 1 > maxLane) maxLane = L + 1;
-        var tip = e.title + ' · ' + fmtRange(e) + ' · ' + (e.time || '종일');
+        var tip = e.title + ' · ' + fmtRange(e) + ' · ' + (e.time || '종일'), txt = '<span class="tx">' + (e.time ? '<b>' + esc(e.time) + '</b> ' : '') + esc(e.title) + '</span>';
+        if (nov) {   /* 웹소설: 막대 없이 날짜마다 푸른 등불 하나씩 */
+          for (k = s0; k <= t0; k++)
+            segs += '<button class="seg w one day1' + (k === s0 ? '' : ' lo') + '" style="grid-column:' + (k + 1) + ';grid-row:' + (L + 1) + '" data-act="evopen" data-id="' + e.id + '" title="' + esc(tip) + '">' + lantern(kind, 12) + txt + '</button>';
+          return;
+        }
         segs += '<button class="seg ' + kind + (e.date < ws ? ' cl' : '') + (endOf(e) > we ? ' cr' : '') + (s0 === t0 ? ' one' : '') + (isMulti(e) ? '' : ' day1') + '" style="grid-column:' + (s0 + 1) + '/span ' + (t0 - s0 + 1) + ';grid-row:' + (L + 1) + '" data-act="evopen" data-id="' + e.id + '" title="' + esc(tip) + '">' +
-          lantern(kind, 12) + '<span class="tx">' + (e.time ? '<b>' + esc(e.time) + '</b> ' : '') + esc(e.title) + '</span></button>';
+          lantern(kind, 12) + txt + '</button>';
       });
       var anyH = false;
       for (c = 0; c < 7; c++) if (hidden[c]) { anyH = true; segs += '<span class="more" style="grid-column:' + (c + 1) + ';grid-row:' + (maxLane + 1) + '">+' + hidden[c] + '</span>'; }
@@ -547,11 +570,11 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
 
   /* ── 렌더: 일정 리스트 ── */
   function evCard(e) {
-    var ex = e.type === 'exam', n = diff(e.date), c = ex ? 'gold' : 'steel', past = diff(endOf(e)) < 0, ing = n < 0 && !past;
+    var ex = e.type === 'exam', n = diff(e.date), c = clsOf(e), past = diff(endOf(e)) < 0, ing = n < 0 && !past;
     var tot = e.checklist.length, dn = e.checklist.filter(function (x) { return x.done; }).length, pct = tot ? Math.round(dn / tot * 100) : 0;
     var open = ex && ui.open[e.id], armed = ui.armed === e.id;
     var h = '<div class="ev ' + c + '"><div class="evhead' + (ex ? ' clk' : '') + '"' + (ex ? ' data-act="toggle" data-id="' + e.id + '" title="눌러서 공부 체크리스트 보기"' : '') + '>' +
-      '<div class="dd' + (ing ? ' ing' : past ? ' past' : n <= 3 ? ' soon' : '') + '">' + (ing ? '진행 중' : dday(n)) + '</div><div class="evmain"><div class="evt"><span class="pill">' + (ex ? '시험' : '개인') + '</span>' + esc(e.title) + '</div>' +
+      '<div class="dd' + (ing ? ' ing' : past ? ' past' : n <= 3 ? ' soon' : '') + '">' + (ing ? '진행 중' : dday(n)) + '</div><div class="evmain"><div class="evt"><span class="pill">' + nameOf(e) + '</span>' + esc(e.title) + '</div>' +
       '<div class="mut">' + fmtRange(e) + (isMulti(e) ? ' · ' + spanOf(e) + '일간' : '') + ' · ' + (e.time ? esc(e.time) : '종일') + '</div>' + (e.memo ? '<div class="mut" style="margin-top:2px">' + esc(e.memo) + '</div>' : '') +
       (ex ? '<div class="prog"><div class="bar"><i style="width:' + pct + '%"></i></div>' + pct + '%</div>' : '') + '</div>' +
       '<button class="iconbtn" data-act="evedit" data-id="' + e.id + '" aria-label="수정">' + ico('pencil', 14) + '</button>' +
@@ -628,7 +651,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
   /* ── 일정 상세 보기 ── */
   function dcard(e) {
     var ex = e.type === 'exam', n = diff(e.date), past = diff(endOf(e)) < 0, ing = n < 0 && !past, armed = ui.armed === e.id;
-    return '<div class="dc ' + (ex ? 'gold' : 'steel') + '"><div class="dch"><span class="pill">' + (ex ? '시험' : '개인') + '</span><b class="dct">' + esc(e.title) + '</b>' +
+    return '<div class="dc ' + clsOf(e) + '"><div class="dch"><span class="pill">' + nameOf(e) + '</span><b class="dct">' + esc(e.title) + '</b>' +
       '<span class="dst' + (!ing && !past && n <= 3 ? ' soon' : '') + '">' + (ing ? '진행 중' : dday(n)) + '</span></div>' +
       '<div class="dcl">' + ico('cal', 14) + '<span>' + fmtRange(e) + (isMulti(e) ? ' · ' + spanOf(e) + '일간' : '') + '</span></div>' +
       '<div class="dcl">' + ico('clock', 14) + '<span>' + (e.time ? esc(e.time) : '종일') + '</span></div>' +
@@ -664,11 +687,11 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
   }
   function setType(t) {
     ui.mtype = t; var ex = t === 'exam';
-    $('tpExam').className = 'tp b' + (ex ? ' on' : ''); $('tpPer').className = 'tp l' + (ex ? '' : ' on');
+    $('tpExam').className = 'tp b' + (t === 'exam' ? ' on' : ''); $('tpPer').className = 'tp l' + (t === 'personal' ? ' on' : ''); $('tpNov').className = 'tp w' + (t === 'novel' ? ' on' : '');
     $('mTitleLb').textContent = ex ? '과목명' : '제목';
-    $('mTitle').placeholder = ex ? '예: 기생충학 중간고사' : '예: 병원 예약 · 친구 약속';
+    $('mTitle').placeholder = ex ? '예: 기생충학 중간고사' : t === 'novel' ? '예: 신작 연재 · 원고 마감' : '예: 병원 예약 · 친구 약속';
     $('mMemoBox').style.display = ex ? 'none' : 'block'; $('mHint').style.display = ex && !ui.editId ? 'block' : 'none';
-    $('mSave').className = 'btn full ' + (ex ? 'btn-gold' : 'btn-steel');
+    $('mSave').className = 'btn full ' + (ex ? 'btn-gold' : t === 'novel' ? 'btn-steel' : 'btn-ora');
   }
   function saveEvent() {
     var t = $('mTitle').value.trim(), d = $('mDate').value, en = $('mEnd').value, tm = $('mTime').value, ex = ui.mtype === 'exam', ev = ui.editId ? findEv(ui.editId) : null;
@@ -953,7 +976,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
   $('btnPv').innerHTML = ico('print', 16) + ' 통합 PDF 보기/인쇄';
   $('btnPrint').innerHTML = ico('print', 15) + ' 인쇄 / PDF로 저장';
   $('icoX1').innerHTML = ico('x', 18); $('icoX2').innerHTML = ico('x', 18); $('icoX3').innerHTML = ico('x', 18);
-  $('legend').innerHTML = '<span>' + lantern('b', 14) + '시험</span><span>' + lantern('l', 14) + '개인 일정</span><span class="mut">여러 날 일정은 이어지는 막대로 보여요</span>';
+  $('legend').innerHTML = '<span>' + lantern('b', 14) + '시험</span><span>' + lantern('l', 14) + '개인 일정</span><span>' + lantern('w', 14) + '웹소설</span><span class="mut">여러 날 일정은 이어지는 막대로 보여요 (웹소설은 등불로만)</span>';
   $('icoImgPh').innerHTML = ico('img', 26); $('btnImg').innerHTML = ico('img', 14) + ' 이미지 교체';
   $('trDate').value = todayStr();
   applyBanner();

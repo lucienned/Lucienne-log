@@ -193,6 +193,10 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
 .dc.ora{border-color:rgba(251,146,60,.3);border-left-color:#FB923C}
 .btn-ora{background:linear-gradient(135deg,#FDBA74,#F97316);box-shadow:0 4px 14px rgba(249,115,22,.28)}
 
+/* 웹소설 기록 배지 */
+.ev .dd.rec{background:rgba(96,165,250,.16);color:#93C5FD;border:1px solid rgba(96,165,250,.4);font-size:12px;font-family:inherit;box-shadow:none}
+.dst.rec{background:rgba(96,165,250,.18);color:#93C5FD}
+
 /* 모달 */
 .mask{position:fixed;inset:0;background:rgba(2,6,23,.68);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .mask.open{display:flex}
@@ -490,12 +494,12 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
     return (a.getFullYear() === b.getFullYear() && a.getFullYear() === new Date().getFullYear()) ? md(e.date) + ' ~ ' + md(endOf(e)) : pretty(e.date) + ' ~ ' + pretty(endOf(e));
   }
   function overlaps(e, ds) { return e.date <= ds && endOf(e) >= ds; }
-  function upcoming() { return data.events.filter(function (e) { return diff(endOf(e)) >= 0; }).sort(cmpEv); }
+  function upcoming() { return data.events.filter(function (e) { return e.type !== 'novel' && diff(endOf(e)) >= 0; }).sort(cmpEv); }
   /* 가장 가까운 일정: 시작일 기준. 시작 전인 일정이 없을 때만 진행 중인 일정을 보여 줍니다 */
   function nearest() {
-    var t = todayStr(), fut = data.events.filter(function (e) { return e.date >= t; }).sort(cmpEv);
+    var t = todayStr(), fut = data.events.filter(function (e) { return e.type !== 'novel' && e.date >= t; }).sort(cmpEv);
     if (fut.length) return fut[0];
-    var ing = data.events.filter(function (e) { return e.date < t && endOf(e) >= t; }).sort(cmpEv);
+    var ing = data.events.filter(function (e) { return e.type !== 'novel' && e.date < t && endOf(e) >= t; }).sort(cmpEv);
     return ing[0] || null;
   }
   /* 금빛 · 주황빛 미니 랜턴 (kind b = 시험 금빛, l = 개인 주황빛) */
@@ -512,6 +516,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
   /* 유형 도우미: exam 시험(금빛) · personal 개인 일정(주황빛) · novel 웹소설(푸른빛) */
   function kindOf(e) { return e.type === 'exam' ? 'b' : e.type === 'novel' ? 'w' : 'l'; }
   function clsOf(e) { return e.type === 'exam' ? 'gold' : e.type === 'novel' ? 'steel' : 'ora'; }
+  function ttl(e) { return e.title || (e.type === 'novel' ? '웹소설 기록' : ''); }
   function nameOf(e) { return e.type === 'exam' ? '시험' : e.type === 'novel' ? '웹소설' : '개인'; }
 
   /* ── 렌더: 요약 ── */
@@ -546,10 +551,10 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
         for (k = s0; k <= t0; k++) lanes[L][k] = 1;
         if (L >= MAXL) { for (k = s0; k <= t0; k++) hidden[k]++; return; }
         if (L + 1 > maxLane) maxLane = L + 1;
-        var tip = e.title + ' · ' + fmtRange(e) + ' · ' + (e.time || '종일'), txt = '<span class="tx">' + (e.time ? '<b>' + esc(e.time) + '</b> ' : '') + esc(e.title) + '</span>';
+        var tip = ttl(e) + ' · ' + fmtRange(e) + ' · ' + (e.time || '종일'), txt = '<span class="tx">' + (e.time ? '<b>' + esc(e.time) + '</b> ' : '') + esc(e.title) + '</span>';
         if (nov) {   /* 웹소설: 막대 없이 날짜마다 푸른 등불 하나씩 */
           for (k = s0; k <= t0; k++)
-            segs += '<button class="seg w one day1' + (k === s0 ? '' : ' lo') + '" style="grid-column:' + (k + 1) + ';grid-row:' + (L + 1) + '" data-act="evopen" data-id="' + e.id + '" title="' + esc(tip) + '">' + lantern(kind, 12) + txt + '</button>';
+            segs += '<button class="seg w one day1' + (k === s0 && (e.title || e.time) ? '' : ' lo') + '" style="grid-column:' + (k + 1) + ';grid-row:' + (L + 1) + '" data-act="evopen" data-id="' + e.id + '" title="' + esc(tip) + '">' + lantern(kind, 12) + txt + '</button>';
           return;
         }
         segs += '<button class="seg ' + kind + (e.date < ws ? ' cl' : '') + (endOf(e) > we ? ' cr' : '') + (s0 === t0 ? ' one' : '') + (isMulti(e) ? '' : ' day1') + '" style="grid-column:' + (s0 + 1) + '/span ' + (t0 - s0 + 1) + ';grid-row:' + (L + 1) + '" data-act="evopen" data-id="' + e.id + '" title="' + esc(tip) + '">' +
@@ -574,7 +579,7 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
     var tot = e.checklist.length, dn = e.checklist.filter(function (x) { return x.done; }).length, pct = tot ? Math.round(dn / tot * 100) : 0;
     var open = ex && ui.open[e.id], armed = ui.armed === e.id;
     var h = '<div class="ev ' + c + '"><div class="evhead' + (ex ? ' clk' : '') + '"' + (ex ? ' data-act="toggle" data-id="' + e.id + '" title="눌러서 공부 체크리스트 보기"' : '') + '>' +
-      '<div class="dd' + (ing ? ' ing' : past ? ' past' : n <= 3 ? ' soon' : '') + '">' + (ing ? '진행 중' : dday(n)) + '</div><div class="evmain"><div class="evt"><span class="pill">' + nameOf(e) + '</span>' + esc(e.title) + '</div>' +
+      (e.type === 'novel' ? '<div class="dd rec">기록</div>' : '<div class="dd' + (ing ? ' ing' : past ? ' past' : n <= 3 ? ' soon' : '') + '">' + (ing ? '진행 중' : dday(n)) + '</div>') + '<div class="evmain"><div class="evt"><span class="pill">' + nameOf(e) + '</span>' + esc(ttl(e)) + '</div>' +
       '<div class="mut">' + fmtRange(e) + (isMulti(e) ? ' · ' + spanOf(e) + '일간' : '') + ' · ' + (e.time ? esc(e.time) : '종일') + '</div>' + (e.memo ? '<div class="mut" style="margin-top:2px">' + esc(e.memo) + '</div>' : '') +
       (ex ? '<div class="prog"><div class="bar"><i style="width:' + pct + '%"></i></div>' + pct + '%</div>' : '') + '</div>' +
       '<button class="iconbtn" data-act="evedit" data-id="' + e.id + '" aria-label="수정">' + ico('pencil', 14) + '</button>' +
@@ -651,8 +656,8 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
   /* ── 일정 상세 보기 ── */
   function dcard(e) {
     var ex = e.type === 'exam', n = diff(e.date), past = diff(endOf(e)) < 0, ing = n < 0 && !past, armed = ui.armed === e.id;
-    return '<div class="dc ' + clsOf(e) + '"><div class="dch"><span class="pill">' + nameOf(e) + '</span><b class="dct">' + esc(e.title) + '</b>' +
-      '<span class="dst' + (!ing && !past && n <= 3 ? ' soon' : '') + '">' + (ing ? '진행 중' : dday(n)) + '</span></div>' +
+    return '<div class="dc ' + clsOf(e) + '"><div class="dch"><span class="pill">' + nameOf(e) + '</span><b class="dct">' + esc(ttl(e)) + '</b>' +
+      (e.type === 'novel' ? '<span class="dst rec">기록</span>' : '<span class="dst' + (!ing && !past && n <= 3 ? ' soon' : '') + '">' + (ing ? '진행 중' : dday(n)) + '</span>') + '</div>' +
       '<div class="dcl">' + ico('cal', 14) + '<span>' + fmtRange(e) + (isMulti(e) ? ' · ' + spanOf(e) + '일간' : '') + '</span></div>' +
       '<div class="dcl">' + ico('clock', 14) + '<span>' + (e.time ? esc(e.time) : '종일') + '</span></div>' +
       (e.memo ? '<div class="dcl" style="color:var(--mute)">' + esc(e.memo) + '</div>' : '') +
@@ -688,14 +693,14 @@ label.l{display:block;font-size:12px;color:var(--mute);font-weight:500;margin:0 
   function setType(t) {
     ui.mtype = t; var ex = t === 'exam';
     $('tpExam').className = 'tp b' + (t === 'exam' ? ' on' : ''); $('tpPer').className = 'tp l' + (t === 'personal' ? ' on' : ''); $('tpNov').className = 'tp w' + (t === 'novel' ? ' on' : '');
-    $('mTitleLb').textContent = ex ? '과목명' : '제목';
-    $('mTitle').placeholder = ex ? '예: 기생충학 중간고사' : t === 'novel' ? '예: 신작 연재 · 원고 마감' : '예: 병원 예약 · 친구 약속';
+    $('mTitleLb').textContent = ex ? '과목명' : t === 'novel' ? '제목 (선택)' : '제목';
+    $('mTitle').placeholder = ex ? '예: 기생충학 중간고사' : t === 'novel' ? '비워 두면 등불만 표시돼요' : '예: 병원 예약 · 친구 약속';
     $('mMemoBox').style.display = ex ? 'none' : 'block'; $('mHint').style.display = ex && !ui.editId ? 'block' : 'none';
     $('mSave').className = 'btn full ' + (ex ? 'btn-gold' : t === 'novel' ? 'btn-steel' : 'btn-ora');
   }
   function saveEvent() {
     var t = $('mTitle').value.trim(), d = $('mDate').value, en = $('mEnd').value, tm = $('mTime').value, ex = ui.mtype === 'exam', ev = ui.editId ? findEv(ui.editId) : null;
-    if (!t) { $('mErr').textContent = ex ? '과목명을 입력해 주세요.' : '제목을 입력해 주세요.'; return; }
+    if (!t && ui.mtype !== 'novel') { $('mErr').textContent = ex ? '과목명을 입력해 주세요.' : '제목을 입력해 주세요.'; return; }
     if (!d) { $('mErr').textContent = '시작일을 선택해 주세요.'; return; }
     if (en && en < d) { $('mErr').textContent = '종료일은 시작일보다 빠를 수 없어요.'; return; }
     if (en === d) en = '';
